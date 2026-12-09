@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Kendaraan Siap Guna Operasional</title>
+<meta name="claude:search" content="Aplikasi web untuk menginput laporan harian kendaraan siap guna operasional, dengan dashboard real-time, database kendaraan dari impor Excel, riwayat laporan dengan filter tanggal, waktu dan lokasi, serta ekspor PDF dan JPG HD. Mirip aplikasi laporan serah terima armada.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fa;--card:#fff;--tx:#1b2430;--mu:#667085;--bd:#dfe3ea;--pri:#1d4ed8;--pri2:#e8efff;--ok:#0f9d58;--wa:#d97706;--er:#dc2626}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161d;--card:#1b212b;--tx:#e7ebf2;--mu:#9aa5b5;--bd:#2c3441;--pri:#6b9bff;--pri2:#1f2a44}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12161d;--card:#1b212b;--tx:#e7ebf2;--mu:#9aa5b5;--bd:#2c3441;--pri:#6b9bff;--pri2:#1f2a44}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding:10px 16px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{font-size:16px;margin:0 0 8px}
+nav{display:flex;gap:6px;overflow-x:auto}
+nav button{border:1px solid var(--bd);background:transparent;color:var(--tx);padding:7px 14px;border-radius:8px;cursor:pointer;white-space:nowrap;font:inherit}
+nav button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button.b{background:var(--pri);color:#fff;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+button.b.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+button.b.r{background:var(--er)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.kpi{border:1px solid var(--bd);border-radius:10px;padding:12px;background:var(--bg)}
+.kpi small{color:var(--mu);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+.kpi b{font-size:28px}
+.kpi.total{background:var(--pri2);border-color:var(--pri)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 9px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{font-size:12px;color:var(--mu)}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;color:#fff}
+.tag.Bengkel{background:var(--wa)}.tag.Asuransi{background:var(--pri)}.tag.Selesai{background:var(--ok)}
+.mu{color:var(--mu)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:#111;color:#fff;padding:9px 16px;border-radius:8px;display:none;z-index:9}
+.two{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+/* Lembar laporan: selalu terang & tata letak meniru format Excel referensi */
+.sheet{background:#fff;color:#000;width:1600px;max-width:none;padding:0;font-family:Arial,Helvetica,sans-serif;font-size:9px;font-weight:700;line-height:1.15}
+.sheet table{border-collapse:collapse;width:100%;table-layout:fixed;margin:0;border:0}
+.sheet th,.sheet td{border:1px solid #cfcfcf;border-left-color:#000;border-right-color:#000;color:#000;padding:1px 3px;text-align:center;vertical-align:middle;white-space:normal;word-break:break-word;height:18.5px;font-size:9px;font-weight:700;background:#fff}
+.sheet th{border-color:#000;background:#fff}
+.sheet td.bar{border-color:#000;height:12px;padding:0;font-size:8px}
+.sheet tr.top th{border:0;border-bottom:1px solid #000;height:17px}
+.sheet tr.sub th{height:50px}
+.sheet tr.ft td{border-color:#000;font-size:10.5px;font-weight:400;text-align:left;padding-left:2px;height:18.5px}
+.sheet tr.ft td.v{text-align:center;font-weight:700}
+.sheet tr.ft td.nb{border:0;background:#fff}
+.sheet tr.ft1 td{border-top:2px solid #000}
+.login{max-width:400px;margin:40px auto}.msg{padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:13px}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+<h1>🚚 Laporan Kendaraan Siap Guna Operasional</h1>
+<nav id="nav"></nav>
+</header>
+<main id="app"></main>
+<div id="toast"></div>
+<div id="stage" style="position:fixed;left:0;top:0;z-index:-1;pointer-events:none;opacity:0"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return{t:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,w:`${p(d.getHours())}:${p(d.getMinutes())}`}};
+const blank=()=>({id:'',tanggal:now().t,waktu:now().w,lokasi:'',shift:'Malam',bju:0,gs:0,items:[]});
+let S={tab:'dash',veh:(()=>{const a=store.get('sg_veh2',null);return a?a.map(x=>({plat:x[0],jenis:x[1],lokasi:x[2]})):store.get('sg_veh',[])})(),hist:store.get('sg_hist',[]),draft:store.get('sg_draft',null)||blank(),
+  f:{d1:'',d2:'',t1:'',t2:'',lok:''},vq:'',view:null};
+const tabs=[['dash','Dashboard'],['input','Input Laporan'],['veh','Database Kendaraan'],['hist','History']];
+const save=()=>{store.set('sg_hist',S.hist);store.set('sg_draft',S.draft)};
+const saveV=()=>store.set('sg_veh2',S.veh.map(v=>[v.plat,v.jenis,v.lokasi]));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)};
+const num=v=>Math.max(0,parseInt(v)||0);
+const calc=r=>{const b=r.items.filter(i=>i.status==='Bengkel').length,a=r.items.filter(i=>i.status==='Asuransi').length;return{b,a,tot:num(r.bju)+num(r.gs)-b-a}};
+const fmtD=t=>{if(!t)return'';const[y,m,d]=t.split('-');return`${d}/${m}/${y}`};
+const bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const hari=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const longD=t=>{const d=new Date(t+'T00:00:00');return isNaN(d)?t:`${hari[d.getDay()]}, ${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`};
+
+/* ---------- Lembar laporan (format serah terima) ---------- */
+const bln=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const shortD=t=>{const d=new Date(t+'T00:00:00');return isNaN(d)?t:`${String(d.getDate()).padStart(2,'0')} ${bln[d.getMonth()]} ${d.getFullYear()}`};
+const lim=j=>{if(!/^\d\d:\d\d$/.test(j||''))return'';const[h,m]=j.split(':').map(Number);return String((h+4)%24).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+function sheetHTML(r){
+  const c=calc(r),B=r.items.filter(i=>i.status==='Bengkel'),A=r.items.filter(i=>i.status==='Asuransi');
+  const row=(i,k)=>`<tr><td>${k+1}</td><td>${esc(i.plat)}</td><td>${esc(i.kerusakan)}</td><td>${fmtD(i.stopTgl)}</td><td>${esc(i.stopJam)}</td><td>${i.status==='Bengkel'?lim(i.stopJam):''}</td><td>${fmtD(i.selTgl)}</td><td>${esc(i.selJam)}</td><td>${esc(i.sub||i.status.toUpperCase())}</td><td>${esc((i.lokasi||'').toUpperCase())}</td><td>${esc(i.ket)}</td></tr>`;
+  const empty=n=>Array.from({length:n},()=>'<tr class="fill">'+'<td></td>'.repeat(11)+'</tr>').join('');
+  const W=[2.5,5.3,30.2,5.1,2.9,4.4,4.25,3.3,5.5,9.6,26.95];
+  return `<div class="sheet"><table>
+  <colgroup>${W.map(w=>`<col style="width:${w}%">`).join('')}</colgroup>
+  <tr class="top"><th colspan="11">LIST KENDARAAN STOP OPERASIONAL</th></tr>
+  <tr class="hd"><th rowspan="2">NO</th><th rowspan="2">NOPOL</th><th rowspan="2">KERUSAKAN</th><th colspan="5" style="height:17px">Tanggal, ${esc(shortD(r.tanggal))}</th><th rowspan="2">STATUS</th><th rowspan="2">LOKASI</th><th rowspan="2">KETERANGAN</th></tr>
+  <tr class="sub"><th>STOP OPS</th><th>JAM</th><th>DOWNTIME LIMIT</th><th>SELESAI</th><th>JAM</th></tr>
+  <tr><td colspan="11" class="bar" style="background:#9DC3E6">SHIFT ${esc((r.shift||'Malam').toUpperCase())}</td></tr>
+  <tr><td colspan="11" class="bar" style="background:#FFC000">PERBAIKAN BENGKEL</td></tr>
+  ${B.map(row).join('')}${empty(6)}
+  <tr><td colspan="11" class="bar" style="background:#FFC000;height:14px"></td></tr>
+  ${A.map(row).join('')}
+  <tr class="ft ft1"><td colspan="3" style="background:#F4B183">KENDARAAN BJU</td><td class="v" style="background:#F4B183">${num(r.bju)}</td><td colspan="4" class="nb"></td><td colspan="3" style="text-align:center;font-size:9px;font-weight:700">PARAF</td></tr>
+  <tr class="ft"><td colspan="3" style="background:#B4C6E7">KENDARAAN GS BJU</td><td class="v" style="background:#B4C6E7">${num(r.gs)}</td><td colspan="4" class="nb"></td><td colspan="2" rowspan="4"></td><td rowspan="4"></td></tr>
+  <tr class="ft"><td colspan="3" style="background:#FFC000">KENDARAAN PERBAIKAN BENGKEL</td><td class="v" style="background:#FFC000">${c.b}</td><td colspan="4" class="nb"></td></tr>
+  <tr class="ft"><td colspan="3" style="background:#FFC000">KENDARAAN PERBAIKAN ASURANSI</td><td class="v" style="background:#FFC000">${c.a}</td><td colspan="4" class="nb"></td></tr>
+  <tr class="ft"><td colspan="3" style="background:#C9C9C9;text-decoration:underline">KENDARAAN OPERASIONAL</td><td class="v" style="background:#C9C9C9;text-decoration:underline">${c.tot}</td><td colspan="4" class="nb"></td></tr>
+  </table></div>`;
+}
+/* ---------- Render ---------- */
+function render(){
+  const me=curUser();
+  if(!me){renderLogin();return}
+  const T=me.role==='admin'?[...tabs,['acc','Manajemen Akun']]:tabs;
+  if(S.tab==='acc'&&me.role!=='admin')S.tab='dash';
+  $('#nav').innerHTML=T.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')+`<span style="margin-left:auto;display:flex;gap:8px;align-items:center;white-space:nowrap"><span class="mu">👤 ${esc(me.u)} (${me.role})</span><button class="b g" id="lo">Keluar</button></span>`;
+  document.querySelectorAll('#nav button[data-t]').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.view=null;render()});
+  $('#lo').onclick=()=>{S.user=null;store.set('sg_sess',null);S.lt='in';S.lm=null;render()};
+  $('#app').innerHTML=({dash:vDash,input:vInput,veh:vVeh,hist:vHist,acc:vAcc})[S.tab]();
+  ({dash:bDash,input:bInput,veh:bVeh,hist:bHist,acc:bAcc})[S.tab]();
+}
+const kpis=r=>{const c=calc(r);return`<div class="grid">
+<div class="kpi"><small>Kendaraan Operasional (BJU)</small><b>${num(r.bju)}</b></div>
+<div class="kpi"><small>Kendaraan GS BJU</small><b>${num(r.gs)}</b></div>
+<div class="kpi"><small>Perbaikan Bengkel</small><b style="color:var(--wa)">${c.b}</b></div>
+<div class="kpi"><small>Perbaikan Asuransi</small><b style="color:var(--pri)">${c.a}</b></div>
+<div class="kpi total"><small>Total Kendaraan Operasional</small><b>${c.tot}</b></div></div>`};
+
+function vDash(){
+  const r=S.draft,tg=S.hist.filter(h=>h.tanggal===now().t).length;
+  return `<div class="card"><h2>Dashboard (real-time) &mdash; ${esc(longD(r.tanggal))}, ${esc(r.waktu)}</h2>${kpis(r)}
+  <p class="mu" style="margin:10px 0 0">Total = Operasional (BJU) + GS BJU &minus; Bengkel &minus; Asuransi. Angka berubah langsung saat Anda mengisi laporan.</p>
+  <div class="row" style="margin-top:10px"><button class="b" id="dj">⬇ Unduh JPG HD</button><button class="b" id="dn">⬇ Unduh PNG HD</button><button class="b g" id="dp">⬇ Unduh PDF</button></div></div>
+  <div class="grid"><div class="kpi"><small>Database kendaraan</small><b>${S.veh.length}</b></div>
+  <div class="kpi"><small>Laporan tersimpan</small><b>${S.hist.length}</b></div>
+  <div class="kpi"><small>Laporan hari ini</small><b>${tg}</b></div></div>
+  <div class="card" style="margin-top:14px"><h2>Pratinjau laporan serah terima</h2><div class="scroll">${sheetHTML(r)}</div></div>`;
+}
+function bDash(){$('#dj').onclick=()=>exportR(S.draft,'jpg');$('#dn').onclick=()=>exportR(S.draft,'png');$('#dp').onclick=()=>exportR(S.draft,'pdf')}
+
+function vInput(){
+  const r=S.draft,lok=[...new Set([...S.hist.map(h=>h.lokasi),...S.hist.flatMap(h=>h.items.map(i=>i.lokasi)),...S.veh.map(v=>v.lokasi)].filter(Boolean))];
+  return `<div class="card"><h2>Impor Laporan (Excel / JPG)</h2>
+  <div class="row"><div><label>File Excel (format List Kendaraan Stop Operasional)</label><input type="file" id="ix" accept=".xlsx,.xls,.csv"></div>
+  <div><label>File JPG / PNG (dikompres otomatis)</label><input type="file" id="ij" accept="image/jpeg,image/png"></div></div>
+  <p class="mu" style="margin:8px 0 0">Tanggal, shift, jumlah BJU/GS BJU, dan daftar Bengkel/Asuransi langsung mengisi form dan dashboard. Gambar dikecilkan ke maksimal 2200 px sebelum dibaca; isi tabel disalin apa adanya.</p></div>
+  <div class="card"><h2>Input Laporan Harian</h2>
+  <div class="grid">
+  <div><label>Tanggal</label><input type="date" id="d_tanggal" value="${r.tanggal}"></div>
+  <div><label>Waktu</label><input type="time" id="d_waktu" value="${r.waktu}"></div>
+  <div><label>Shift</label><select id="d_shift">${['Pagi','Siang','Malam'].map(x=>`<option${(r.shift||'Malam')===x?' selected':''}>${x}</option>`).join('')}</select></div>
+  <div><label>Lokasi (manual)</label><input id="d_lokasi" list="dl_lok" value="${esc(r.lokasi)}" placeholder="mis. Pool Pusat"></div>
+  <div><label>Kendaraan Operasional BJU</label><input type="number" min="0" id="d_bju" value="${num(r.bju)}"></div>
+  <div><label>Kendaraan GS BJU</label><input type="number" min="0" id="d_gs" value="${num(r.gs)}"></div></div>
+  <datalist id="dl_lok">${lok.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div>
+  <div class="card"><h2>Tambah Kendaraan Perbaikan</h2>
+  <div class="grid">
+  <div><label>No. Polisi (dari database / ketik)</label><input id="n_plat" list="dl_plat" placeholder="B 1234 XYZ"></div>
+  <div><label>Jenis Kendaraan</label><input id="n_jenis"></div>
+  <div style="grid-column:span 2"><label>Kerusakan</label><input id="n_rus" placeholder="mis. MALLFUNGSI / AC PANAS"></div>
+  <div><label>Tanggal Stop Ops</label><input type="date" id="n_st" value="${r.tanggal}"></div>
+  <div><label>Jam Stop Ops</label><input type="time" id="n_sj"></div>
+  <div><label>Tanggal Selesai</label><input type="date" id="n_et"></div>
+  <div><label>Jam Selesai</label><input type="time" id="n_ej"></div>
+  <div><label>Status</label><select id="n_status"><option>Bengkel</option><option>Non SGO</option><option>Asuransi</option><option>Selesai</option></select></div>
+  <div><label>Lokasi unit (manual)</label><input id="n_lok" list="dl_lok"></div>
+  <div><label>Keterangan</label><input id="n_ket"></div></div>
+  <datalist id="dl_plat">${S.veh.map(v=>`<option value="${esc(v.plat)}">${esc(v.jenis)}</option>`).join('')}</datalist>
+  <div class="row" style="margin-top:10px"><button class="b" id="addIt">+ Tambah</button></div></div>
+  <div class="card"><h2>Daftar unit (${r.items.filter(i=>i.status!=='Selesai').length} aktif, ${r.items.filter(i=>i.status==='Selesai').length} selesai)</h2><div class="tw"><table><tr><th>No. Polisi</th><th>Kerusakan</th><th>Stop Ops</th><th>Status</th><th>Lokasi</th><th>Keterangan</th><th></th></tr>
+  ${r.items.map((i,k)=>`<tr><td><b>${esc(i.plat)}</b></td><td>${esc(i.kerusakan)}</td><td>${fmtD(i.stopTgl)} ${esc(i.stopJam)}</td><td><select data-st="${k}" style="width:auto;padding:4px 6px">${['Bengkel','Asuransi','Selesai'].map(x=>`<option${i.status===x?' selected':''}>${x}</option>`).join('')}</select></td><td>${esc(i.lokasi)}</td><td>${esc(i.ket)}</td><td><button class="b g" data-del="${k}">Hapus</button></td></tr>`).join('')||'<tr><td colspan="7" class="mu">Belum ada unit.</td></tr>'}</table></div></div>
+  <div class="card"><h2>Ringkasan</h2>${kpis(r)}
+  <div class="row" style="margin-top:12px"><button class="b" id="saveR">💾 Simpan ke Riwayat</button><button class="b" id="saveJ" style="background:var(--ok)">💾 Simpan &amp; Unduh JPG HD</button><button class="b g" id="newR">Laporan baru</button></div></div>`;
+}
+function bInput(){
+  const r=S.draft;
+  const bind=(id,k,fn)=>{const e=$('#'+id);e.oninput=()=>{r[k]=fn?fn(e.value):e.value;save()}};
+  bind('d_tanggal','tanggal');bind('d_waktu','waktu');bind('d_shift','shift');bind('d_lokasi','lokasi');bind('d_bju','bju',num);bind('d_gs','gs',num);
+  // angka di dashboard & ringkasan diperbarui seketika; render ulang hanya saat fokus pindah
+  ['d_tanggal','d_waktu','d_shift','d_lokasi','d_bju','d_gs'].forEach(id=>$('#'+id).onchange=()=>render());
+  $('#n_plat').onchange=e=>{const v=S.veh.find(x=>x.plat.toLowerCase()===e.target.value.trim().toLowerCase());if(v){$('#n_jenis').value=v.jenis;if(!$('#n_lok').value)$('#n_lok').value=v.lokasi||''}};
+  $('#ix').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importXlsx(f)};
+  $('#ij').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importImg(f)};
+  $('#addIt').onclick=()=>{const plat=$('#n_plat').value.trim().toUpperCase();if(!plat)return toast('Isi No. Polisi');
+    if(r.items.some(i=>i.plat===plat))return toast('Unit sudah ada di daftar');
+    r.items.push({plat,jenis:$('#n_jenis').value.trim(),kerusakan:$('#n_rus').value.trim().toUpperCase(),stopTgl:$('#n_st').value,stopJam:$('#n_sj').value,selTgl:$('#n_et').value,selJam:$('#n_ej').value,status:$('#n_status').value==='Non SGO'?'Bengkel':$('#n_status').value,sub:$('#n_status').value==='Non SGO'?'NON SGO':'',lokasi:$('#n_lok').value.trim(),ket:$('#n_ket').value.trim()});save();render()};
+  document.querySelectorAll('[data-st]').forEach(e=>e.onchange=()=>{const it=r.items[+e.dataset.st];it.status=e.value;it.sub='';if(e.value==='Selesai'&&!it.selTgl){it.selTgl=now().t;it.selJam=now().w}save();render();toast(e.value==='Selesai'?'Unit selesai: jumlah Bengkel/Asuransi berkurang':'Status diperbarui')});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{r.items.splice(+b.dataset.del,1);save();render()});
+  const sv=jpg=>{if(!r.lokasi.trim())return toast('Isi lokasi terlebih dahulu');
+    const c=JSON.parse(JSON.stringify(r));c.id='L'+Date.now();S.hist.unshift(c);S.draft=blank();S.draft.lokasi=r.lokasi;S.draft.shift=r.shift;save();toast('Laporan disimpan ke History');render();if(jpg)exportR(c,'jpg')};
+  $('#saveR').onclick=()=>sv(false);$('#saveJ').onclick=()=>sv(true);
+  $('#newR').onclick=()=>{S.draft=blank();save();render()};
+}
+
+function vVeh(){
+  const q=S.vq.toLowerCase(),L=S.veh.filter(v=>!q||(v.plat+' '+v.jenis+' '+v.lokasi).toLowerCase().includes(q));
+  return `<div class="card"><h2>Database Kendaraan (${S.veh.length} unit)</h2>
+  <p class="mu" style="margin-top:0">Impor file Excel (.xlsx/.xls/.csv) dengan kolom: <b>No Polisi</b>, <b>Jenis/Tipe</b>, <b>Lokasi</b> (opsional). Nama kolom dikenali otomatis.</p>
+  <div class="row"><div><label>Impor Excel</label><input type="file" id="vf" accept=".xlsx,.xls,.csv"></div>
+  <button class="b g" id="vtpl">Unduh template</button><button class="b r" id="vclr">Kosongkan</button>
+  <div style="flex:1;min-width:160px"><label>Cari</label><input id="vq" value="${esc(S.vq)}" placeholder="plat / jenis / lokasi"></div></div></div>
+  <div class="card"><div class="tw"><table><tr><th>No</th><th>No. Polisi</th><th>Jenis</th><th>Lokasi</th></tr>
+  ${L.slice(0,200).map((v,k)=>`<tr><td>${k+1}</td><td><b>${esc(v.plat)}</b></td><td>${esc(v.jenis)}</td><td>${esc(v.lokasi)}</td></tr>`).join('')||'<tr><td colspan="4" class="mu">Belum ada data. Impor file Excel.</td></tr>'}</table></div>
+  ${L.length>200?`<p class="mu">Menampilkan 200 dari ${L.length}. Gunakan pencarian.</p>`:''}</div>`;
+}
+const pick=(row,keys)=>{for(const k of Object.keys(row)){const n=k.toLowerCase().replace(/[^a-z]/g,'');if(keys.includes(n))return String(row[k]).trim()}return''};
+function bVeh(){
+  $('#vq').oninput=e=>{const v=e.target.value;clearTimeout(bVeh.t);bVeh.t=setTimeout(()=>{S.vq=v;render();const n=$('#vq');n.focus();n.setSelectionRange(v.length,v.length)},180)};
+  $('#vf').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';
+    try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',dense:true,cellStyles:false,cellFormula:false,cellHTML:false,cellNF:false,cellText:false});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+      let hi=rows.findIndex(r=>r.some(c=>/pol|plat/i.test(String(c))));if(hi<0)hi=0;
+      const H=rows[hi].map(c=>String(c).toLowerCase().replace(/[^a-z]/g,'')),ix=ks=>H.findIndex(h=>ks.includes(h));
+      const ci={p:ix(['nopolisi','nopol','plat','platnomor','nomorpolisi','nomorplat','nopl','nomorkendaraan']),j:ix(['jenis','jeniskendaraan','tipe','type','merk','model','unit','kendaraan','merktipe']),l:ix(['lokasi','area','site','pool','posisi'])};
+      if(ci.p<0)return toast('Kolom No Polisi tidak ditemukan');
+      const map=new Map(S.veh.map(v=>[v.plat,v]));let add=0,upd=0;
+      for(let i=hi+1;i<rows.length;i++){const r=rows[i],plat=String(r[ci.p]||'').trim().toUpperCase();if(!plat)continue;
+        const jenis=ci.j>-1?String(r[ci.j]).trim():'',lokasi=ci.l>-1?String(r[ci.l]).trim():'',x=map.get(plat);
+        if(x){if(jenis)x.jenis=jenis;if(lokasi)x.lokasi=lokasi;upd++}else{const o={plat,jenis,lokasi};S.veh.push(o);map.set(plat,o);add++}}
+      saveV();toast(`Impor selesai: ${add} baru, ${upd} diperbarui`);render()}catch(er){toast('Gagal membaca file Excel')}};
+  $('#vtpl').onclick=()=>{const ws=XLSX.utils.aoa_to_sheet([['No Polisi','Jenis Kendaraan','Lokasi'],['B 1234 ABC','Toyota Hilux','Pool Pusat']]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Kendaraan');
+    dl('template-kendaraan.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}))};
+  $('#vclr').onclick=()=>{if($('#vclr').dataset.s){S.veh=[];saveV();render()}else{$('#vclr').dataset.s=1;$('#vclr').textContent='Klik lagi untuk konfirmasi';}};
+}
+
+/* ---------- History ---------- */
+function filtered(){const f=S.f,lk=f.lok.trim().toLowerCase();
+  return S.hist.filter(h=>(!f.d1||h.tanggal>=f.d1)&&(!f.d2||h.tanggal<=f.d2)&&(!f.t1||h.waktu>=f.t1)&&(!f.t2||h.waktu<=f.t2)&&
+    (!lk||h.lokasi.trim().toLowerCase()===lk||h.items.some(i=>(i.lokasi||'').trim().toLowerCase()===lk)));
+}
+function vHist(){
+  const L=filtered().sort((a,b)=>(b.tanggal+b.waktu).localeCompare(a.tanggal+a.waktu)),f=S.f;
+  const lok=[...new Set(S.hist.flatMap(h=>[h.lokasi,...h.items.map(i=>i.lokasi)]).filter(Boolean))];
+  return `<div class="card"><h2>History Laporan Harian</h2>
+  <div class="grid"><div><label>Tanggal dari</label><input type="date" id="f_d1" value="${f.d1}"></div><div><label>Tanggal sampai</label><input type="date" id="f_d2" value="${f.d2}"></div>
+  <div><label>Jam dari</label><input type="time" id="f_t1" value="${f.t1}"></div><div><label>Jam sampai</label><input type="time" id="f_t2" value="${f.t2}"></div>
+  <div><label>Lokasi (persis)</label><input id="f_lok" list="dl_f" value="${esc(f.lok)}"><datalist id="dl_f">${lok.map(l=>`<option value="${esc(l)}">`).join('')}</datalist></div></div>
+  <div class="row" style="margin-top:10px"><button class="b g" id="fr">Reset filter</button><button class="b" id="hx">⬇ Ekspor Excel (${L.length})</button>
+  <div><label>Impor Excel riwayat</label><input type="file" id="hf" accept=".xlsx,.xls,.csv"></div></div></div>
+  <div class="card"><div class="tw"><table><tr><th>Tanggal</th><th>Jam</th><th>Lokasi</th><th>BJU</th><th>GS BJU</th><th>Bengkel</th><th>Asuransi</th><th>Total</th><th>Aksi</th></tr>
+  ${L.map(h=>{const c=calc(h);return`<tr><td>${fmtD(h.tanggal)}</td><td>${h.waktu}</td><td>${esc(h.lokasi)}</td><td>${num(h.bju)}</td><td>${num(h.gs)}</td><td>${c.b}</td><td>${c.a}</td><td><b>${c.tot}</b></td>
+  <td><div class="row"><button class="b g" data-v="${h.id}">Lihat</button><button class="b g" data-p="${h.id}">PDF</button><button class="b g" data-j="${h.id}">JPG HD</button><button class="b g" data-n="${h.id}">PNG HD</button><button class="b g" data-e="${h.id}">Edit</button><button class="b g" data-x="${h.id}">Hapus</button></div></td></tr>`}).join('')||'<tr><td colspan="9" class="mu">Tidak ada laporan yang cocok.</td></tr>'}</table></div></div>
+  ${S.view?`<div class="card"><h2>Pratinjau</h2><div class="scroll">${sheetHTML(S.hist.find(h=>h.id===S.view)||blank())}</div></div>`:''}`;
+}
+function bHist(){
+  [['d1'],['d2'],['t1'],['t2'],['lok']].forEach(([k])=>{const e=$('#f_'+k);e.onchange=()=>{S.f[k]=e.value;render()}});
+  $('#fr').onclick=()=>{S.f={d1:'',d2:'',t1:'',t2:'',lok:''};render()};
+  const g=id=>S.hist.find(h=>h.id===id);
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;render()});
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>exportR(g(b.dataset.p),'pdf'));
+  document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>exportR(g(b.dataset.j),'jpg'));
+  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>exportR(g(b.dataset.n),'png'));
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{S.draft=JSON.parse(JSON.stringify(g(b.dataset.e)));S.hist=S.hist.filter(h=>h.id!==b.dataset.e);save();S.tab='input';toast('Dibuka untuk diedit; simpan ulang setelah selesai');render()});
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{if(b.dataset.c){S.hist=S.hist.filter(h=>h.id!==b.dataset.x);save();render()}else{b.dataset.c=1;b.textContent='Yakin?'}});
+  $('#hx').onclick=()=>{const rows=[];filtered().forEach(h=>{const base={ID:h.id,Tanggal:h.tanggal,Waktu:h.waktu,Lokasi:h.lokasi,Shift:h.shift||'Malam','Kendaraan BJU':num(h.bju),'Kendaraan GS BJU':num(h.gs)};
+      if(!h.items.length)rows.push({...base,'No Polisi':'',Kerusakan:'','Stop Tgl':'','Stop Jam':'','Selesai Tgl':'','Selesai Jam':'',Status:'','Lokasi Unit':'',Keterangan:''});
+      h.items.forEach(i=>rows.push({...base,'No Polisi':i.plat,Kerusakan:i.kerusakan,'Stop Tgl':i.stopTgl,'Stop Jam':i.stopJam,'Selesai Tgl':i.selTgl,'Selesai Jam':i.selJam,Status:i.status,Label:i.sub||'','Lokasi Unit':i.lokasi,Keterangan:i.ket}))});
+    if(!rows.length)return toast('Tidak ada data untuk diekspor');
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'History');dl('history-laporan.xlsx',XLSX.write(wb,{type:'array',bookType:'xlsx'}))};
+  $('#hf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+      const m={};rows.forEach(r=>{const id=String(r.ID||'')||('I'+r.Tanggal+r.Waktu+r.Lokasi);
+        const h=m[id]||(m[id]={id:S.hist.some(x=>x.id===id)?id+'_'+Date.now():id,tanggal:String(r.Tanggal),waktu:String(r.Waktu),lokasi:String(r.Lokasi),shift:String(r.Shift||'Malam'),bju:num(r['Kendaraan BJU']),gs:num(r['Kendaraan GS BJU']),items:[]});
+        if(r['No Polisi'])h.items.push({plat:String(r['No Polisi']).toUpperCase(),jenis:'',kerusakan:String(r.Kerusakan||''),stopTgl:String(r['Stop Tgl']||''),stopJam:String(r['Stop Jam']||''),selTgl:String(r['Selesai Tgl']||''),selJam:String(r['Selesai Jam']||''),status:stMap(r.Status),sub:String(r.Label||''),lokasi:String(r['Lokasi Unit']),ket:String(r.Keterangan)})});
+      const n=Object.values(m).filter(h=>h.tanggal);S.hist=[...n,...S.hist];save();toast(`${n.length} laporan diimpor`);render()}catch(er){toast('Gagal membaca file')}};
+}
+
+/* ---------- Impor laporan (Excel / JPG) ---------- */
+const MON={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,agt:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
+const stMap=v=>/^SELESAI/i.test(v)?'Selesai':/^ASUR/i.test(v)?'Asuransi':'Bengkel';
+const p2=n=>String(n).padStart(2,'0');
+const isoD=s=>{s=String(s||'').trim();let m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(m)return`${m[3].length==2?'20'+m[3]:m[3]}-${p2(m[2])}-${p2(m[1])}`;
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+  m=s.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?,?\s+(\d{4})/);if(m&&MON[m[2].toLowerCase()])return`${m[3]}-${p2(MON[m[2].toLowerCase()])}-${p2(m[1])}`;return''};
+const isoT=s=>{const m=String(s||'').match(/(\d{1,2})[:.](\d{2})/);return m?p2(m[1])+':'+m[2]:''};
+const vmap=()=>new Map(S.veh.map(v=>[v.plat.replace(/\s+/g,''),v]));
+function parseSheet(aoa){
+  const out={items:[],skip:0},up=v=>String(v??'').trim().toUpperCase(),D={nopol:1,rus:2,stop:3,sel:6,status:8,lok:9,ket:10};let col={...D};
+  for(let i=0;i<Math.min(aoa.length,20);i++){const n=aoa[i].map(up).indexOf('NOPOL');if(n>-1){
+    const f=a=>{for(let k=0;k<2;k++){const x=(aoa[i+k]||[]).map(up).indexOf(a);if(x>-1)return x}return -1};
+    const c={nopol:n,rus:f('KERUSAKAN'),stop:f('STOP OPS'),sel:f('SELESAI'),status:f('STATUS'),lok:f('LOKASI'),ket:f('KETERANGAN')};
+    for(const k in c)if(c[k]<0)c[k]=D[k];col=c;break}}
+  const vm=vmap();
+  aoa.forEach(r=>{
+    const cells=r.map(x=>String(x??'').trim()),U=cells.map(x=>x.toUpperCase());
+    for(const c of cells){const m=c.match(/Tanggal,?\s*(.+)/i);if(m){const d=isoD(m[1]);if(d)out.tanggal=d}
+      const s=c.match(/^SHIFT\s+(PAGI|SIANG|MALAM)/i);if(s)out.shift=s[1][0].toUpperCase()+s[1].slice(1).toLowerCase()}
+    const lab=U.findIndex(x=>/^KENDARAAN (BJU|GS BJU)$/.test(x));
+    if(lab>-1){const v=cells.slice(lab+1).find(x=>/^\d+$/.test(x));if(v!==undefined){if(U[lab].includes('GS'))out.gs=+v;else out.bju=+v}return}
+    const plat=cells[col.nopol]||'';
+    if(!/^[A-Z]{1,2}\s?\d{1,4}\s?[A-Z]{0,3}$/i.test(plat))return;
+    const st=U[col.status];
+    if(!['BENGKEL','NON SGO','ASURANSI','SELESAI'].includes(st)){out.skip++;return}
+    out.items.push({plat:plat.toUpperCase(),jenis:(vm.get(plat.replace(/\s+/g,'').toUpperCase())||{}).jenis||'',kerusakan:cells[col.rus],stopTgl:isoD(cells[col.stop]),stopJam:isoT(cells[col.stop+1]),selTgl:isoD(cells[col.sel]),selJam:isoT(cells[col.sel+1]),status:stMap(st),sub:st==='NON SGO'?'NON SGO':'',lokasi:cells[col.lok],ket:cells[col.ket]});
+  });
+  return out;
+}
+function applyImport(o,src){
+  const r=S.draft;if(o.tanggal)r.tanggal=o.tanggal;if(o.shift)r.shift=o.shift;if(o.bju!=null&&o.bju!=='')r.bju=num(o.bju);if(o.gs!=null&&o.gs!=='')r.gs=num(o.gs);
+  r.items=o.items;save();render();toast(`${src}: ${o.items.length} unit masuk${o.skip?`, ${o.skip} dilewati (status lain)`:''}`);
+}
+async function importXlsx(f){
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',dense:true,cellStyles:false,cellFormula:false,cellHTML:false,cellNF:false});
+    for(const n of wb.SheetNames){const o=parseSheet(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}));if(o.items.length||o.bju!=null)return applyImport(o,'Excel')}
+    toast('Format Excel tidak dikenali (butuh kolom NOPOL & STATUS)')}catch(e){toast('Gagal membaca file Excel')}
+}
+async function compressImg(f){
+  const bm=await createImageBitmap(f),sc=Math.min(1,2200/bm.width),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.88));
+}
+async function importImg(f){
+  try{const sample=await claude.use('sample'),lim=sample&&await sample.limits();
+    if(!lim||!lim.images)return toast('Baca gambar tidak tersedia di tampilan ini. Gunakan impor Excel.');
+    const blob=await compressImg(f);toast(`Gambar dikompres ${Math.round(f.size/1024)} KB → ${Math.round(blob.size/1024)} KB, dibaca di latar belakang`);
+    const o=await sample.json(`Gambar ini adalah tabel "LIST KENDARAAN STOP OPERASIONAL". Salin isinya persis seperti tertulis: jangan menebak, merapikan, atau mengubah teks dan angka. Kembalikan HANYA JSON dengan bentuk {"tanggal":"YYYY-MM-DD atau kosong","shift":"Pagi|Siang|Malam atau kosong","bju":angka atau null,"gs":angka atau null,"items":[{"plat":"","kerusakan":"","stopTgl":"YYYY-MM-DD atau kosong","stopJam":"HH:MM","selTgl":"","selJam":"","status":"BENGKEL, NON SGO, atau ASURANSI","lokasi":"","ket":""}]}. Hanya baris berstatus BENGKEL, NON SGO, atau ASURANSI, kolom DOWNTIME LIMIT diabaikan. Tanggal di tabel berformat dd/mm/yyyy. bju dan gs diambil dari baris ringkasan KENDARAAN BJU dan KENDARAAN GS BJU.`,{images:[blob],modelTier:'default',cache:false});
+    const vm=vmap();let skip=0;const items=[];
+    (o.items||[]).forEach(i=>{const st=String(i.status||'').toUpperCase();if(!['BENGKEL','NON SGO','ASURANSI','SELESAI'].includes(st)||!i.plat){skip++;return}
+      const plat=String(i.plat).toUpperCase().trim();items.push({plat,jenis:(vm.get(plat.replace(/\s+/g,''))||{}).jenis||'',kerusakan:String(i.kerusakan||''),stopTgl:isoD(i.stopTgl),stopJam:isoT(i.stopJam),selTgl:isoD(i.selTgl),selJam:isoT(i.selJam),status:stMap(st),sub:st==='NON SGO'?'NON SGO':'',lokasi:String(i.lokasi||''),ket:String(i.ket||'')})});
+    applyImport({tanggal:isoD(o.tanggal),shift:o.shift,bju:o.bju,gs:o.gs,items,skip},'JPG');
+  }catch(e){if(e&&e.code==='not_granted')return toast('Izin membaca gambar ditolak');toast('Gambar gagal dibaca; coba gambar yang lebih jelas atau pakai Excel')}
+}
+
+/* ---------- Autentikasi & manajemen akun ---------- */
+const enc=new TextEncoder(),hex=u=>[...new Uint8Array(u)].map(b=>b.toString(16).padStart(2,'0')).join('');
+const newSalt=()=>hex(crypto.getRandomValues(new Uint8Array(8)));
+const hashPw=async(pw,salt)=>hex(await crypto.subtle.digest('SHA-256',enc.encode(salt+':'+pw)));
+let ACC=store.get('sg_acc',[]),fails=0,LOCK=0;const saveA=()=>store.set('sg_acc',ACC);
+const mk=async(u,pw,role,status,nama)=>{const salt=newSalt();return{u,nama:nama||'',salt,h:await hashPw(pw,salt),role,status,created:Date.now()}};
+const curUser=()=>{const a=ACC.find(x=>x.u===S.user&&x.status==='approved');if(!a)S.user=null;return a||null};
+const validPw=p=>p.length>=6;
+S.lt='in';S.lm=null;
+async function initAuth(){
+  try{if(!ACC.some(a=>a.u==='admin')){const a=await mk('admin','admin123','admin','approved','Administrator');a.def=true;ACC.push(a);saveA()}
+    const s=store.get('sg_sess',null);if(s&&ACC.some(a=>a.u===s&&a.status==='approved'))S.user=s}catch(e){S.lm={t:'Peramban tidak mendukung enkripsi password (butuh HTTPS).'}}
+  render();
+}
+const setLM=(t,ok)=>{S.lm={t,ok};render()};
+function renderLogin(){
+  $('#nav').innerHTML='';
+  const m=S.lm?`<div class="msg" style="background:${S.lm.ok?'#e6f4ea':'#fdecea'};color:${S.lm.ok?'#14532d':'#7f1d1d'}">${esc(S.lm.t)}</div>`:'';
+  const T=[['in','Masuk'],['reg','Daftar Akun'],['rst','Reset Password']];
+  const f={in:`<label>Username</label><input id="lu" autocomplete="username"><label style="margin-top:8px">Password</label><input id="lp" type="password" autocomplete="current-password"><div style="margin-top:12px"><button class="b" id="go" style="width:100%">Masuk</button></div>`,
+    reg:`<label>Username (3-20 huruf/angka/._)</label><input id="ru"><label style="margin-top:8px">Nama lengkap</label><input id="rn"><label style="margin-top:8px">Password (min. 6 karakter)</label><input id="rp" type="password"><label style="margin-top:8px">Ulangi password</label><input id="rp2" type="password"><div style="margin-top:12px"><button class="b" id="go" style="width:100%">Daftar</button></div><p class="mu">Akun baru baru bisa dipakai setelah disetujui admin.</p>`,
+    rst:`<label>Username</label><input id="su"><label style="margin-top:8px">Password baru (min. 6 karakter)</label><input id="sp" type="password"><label style="margin-top:8px">Ulangi password baru</label><input id="sp2" type="password"><div style="margin-top:12px"><button class="b" id="go" style="width:100%">Kirim permintaan reset</button></div><p class="mu">Password baru berlaku setelah disetujui admin.</p>`}[S.lt];
+  $('#app').innerHTML=`<div class="card login"><h2 style="font-size:17px">🔐 Laporan Kendaraan Siap Guna</h2>
+  <div class="row" style="margin-bottom:12px">${T.map(([k,l])=>`<button class="b ${S.lt===k?'':'g'}" data-lt="${k}">${l}</button>`).join('')}</div>${m}${f}
+  <p class="mu" style="margin:12px 0 0;font-size:12px">Akun tersimpan di peramban perangkat ini.</p></div>`;
+  document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{S.lt=b.dataset.lt;S.lm=null;render()});
+  const act={in:doLogin,reg:doReg,rst:doReset}[S.lt];
+  $('#go').onclick=act;document.querySelectorAll('.login input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')act()});
+}
+async function doLogin(){
+  const u=$('#lu').value.trim().toLowerCase(),pw=$('#lp').value;
+  if(Date.now()<LOCK)return setLM('Terlalu banyak percobaan. Tunggu 30 detik.');
+  const a=ACC.find(x=>x.u===u);
+  if(!a||await hashPw(pw,a.salt)!==a.h){if(++fails>=5){LOCK=Date.now()+30000;fails=0}return setLM('Username atau password salah.')}
+  if(a.status==='pending')return setLM('Akun Anda belum disetujui admin.');
+  if(a.status!=='approved')return setLM('Akun ini ditolak atau dinonaktifkan admin.');
+  fails=0;S.user=u;S.lm=null;S.tab='dash';store.set('sg_sess',u);render();
+}
+async function doReg(){
+  const u=$('#ru').value.trim().toLowerCase(),n=$('#rn').value.trim(),p=$('#rp').value,p2=$('#rp2').value;
+  if(!/^[a-z0-9_.]{3,20}$/.test(u))return setLM('Username 3-20 karakter: huruf, angka, titik, garis bawah.');
+  if(!validPw(p))return setLM('Password minimal 6 karakter.');
+  if(p!==p2)return setLM('Ulangi password tidak sama.');
+  if(ACC.some(a=>a.u===u))return setLM('Username sudah dipakai.');
+  ACC.push(await mk(u,p,'user','pending',n));saveA();S.lt='in';setLM('Pendaftaran berhasil. Tunggu persetujuan admin sebelum masuk.',true);
+}
+async function doReset(){
+  const u=$('#su').value.trim().toLowerCase(),p=$('#sp').value,p2=$('#sp2').value;
+  if(!validPw(p))return setLM('Password minimal 6 karakter.');
+  if(p!==p2)return setLM('Ulangi password tidak sama.');
+  if(u==='admin')return setLM('Akun admin tidak bisa direset lewat form ini.');
+  const a=ACC.find(x=>x.u===u&&x.status==='approved');
+  if(a){const salt=newSalt();a.reset={salt,h:await hashPw(p,salt),at:Date.now()};saveA()}
+  S.lt='in';setLM('Jika akun terdaftar, permintaan reset dikirim ke admin dan berlaku setelah disetujui.',true);
+}
+const fD=t=>{const d=new Date(t);return isNaN(d)?'':`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+function vAcc(){
+  const pend=ACC.filter(a=>a.status==='pending'),rs=ACC.filter(a=>a.reset),adm=ACC.find(a=>a.u==='admin');
+  const stTag=a=>`<span class="tag" style="background:${a.status==='approved'?'var(--ok)':a.status==='pending'?'var(--wa)':'var(--er)'}">${a.status==='approved'?'Aktif':a.status==='pending'?'Menunggu':'Ditolak'}</span>`;
+  return `${adm&&adm.def?'<div class="msg" style="background:#fff4e5;color:#7a4b00">Password admin masih bawaan (admin123). Segera ganti di tabel bawah.</div>':''}
+  <div class="card"><h2>Menunggu persetujuan (${pend.length})</h2><div class="tw"><table><tr><th>Username</th><th>Nama</th><th>Daftar</th><th></th></tr>
+  ${pend.map(a=>`<tr><td><b>${esc(a.u)}</b></td><td>${esc(a.nama)}</td><td>${fD(a.created)}</td><td><div class="row"><button class="b" data-ap="${esc(a.u)}">Setujui</button><button class="b g" data-rj="${esc(a.u)}">Tolak</button></div></td></tr>`).join('')||'<tr><td colspan="4" class="mu">Tidak ada pendaftaran baru.</td></tr>'}</table></div></div>
+  <div class="card"><h2>Permintaan reset password (${rs.length})</h2><div class="tw"><table><tr><th>Username</th><th>Diminta</th><th></th></tr>
+  ${rs.map(a=>`<tr><td><b>${esc(a.u)}</b></td><td>${fD(a.reset.at)}</td><td><div class="row"><button class="b" data-ra="${esc(a.u)}">Setujui</button><button class="b g" data-rr="${esc(a.u)}">Tolak</button></div></td></tr>`).join('')||'<tr><td colspan="3" class="mu">Tidak ada permintaan.</td></tr>'}</table></div></div>
+  <div class="card"><h2>Daftar akun (${ACC.length})</h2><div class="tw"><table><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Ganti password</th><th></th></tr>
+  ${ACC.map(a=>{const own=a.u===S.user,prot=a.u==='admin';return`<tr><td><b>${esc(a.u)}</b>${own?' (Anda)':''}</td><td>${esc(a.nama)}</td>
+  <td>${prot?'admin':`<select data-role="${esc(a.u)}" style="width:auto;padding:4px 6px"><option${a.role==='user'?' selected':''}>user</option><option${a.role==='admin'?' selected':''}>admin</option></select>`}</td><td>${stTag(a)}</td>
+  <td><div class="row"><input type="password" id="np_${esc(a.u)}" placeholder="password baru" style="width:140px"><button class="b g" data-cp="${esc(a.u)}">Ganti</button></div></td>
+  <td>${prot||own?'':`<div class="row">${a.status==='approved'?`<button class="b g" data-rj="${esc(a.u)}">Nonaktifkan</button>`:`<button class="b g" data-ap="${esc(a.u)}">Aktifkan</button>`}<button class="b r" data-dl="${esc(a.u)}">Hapus</button></div>`}</td></tr>`}).join('')}</table></div></div>
+  <div class="card"><h2>Tambah akun</h2><div class="grid"><div><label>Username</label><input id="au"></div><div><label>Nama</label><input id="an"></div><div><label>Password</label><input id="ap" type="password"></div><div><label>Role</label><select id="ar"><option>user</option><option>admin</option></select></div></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="aadd">+ Tambah (langsung aktif)</button></div></div>`;
+}
+function bAcc(){
+  const g=u=>ACC.find(a=>a.u===u),ok=m=>{saveA();toast(m);render()};
+  document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{g(b.dataset.ap).status='approved';ok('Akun disetujui')});
+  document.querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>{g(b.dataset.rj).status='rejected';ok('Akun ditolak/dinonaktifkan')});
+  document.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{const a=g(b.dataset.ra);a.salt=a.reset.salt;a.h=a.reset.h;a.def=false;delete a.reset;ok('Password diganti sesuai permintaan')});
+  document.querySelectorAll('[data-rr]').forEach(b=>b.onclick=()=>{delete g(b.dataset.rr).reset;ok('Permintaan reset ditolak')});
+  document.querySelectorAll('[data-role]').forEach(e=>e.onchange=()=>{g(e.dataset.role).role=e.value;ok('Role diperbarui')});
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{const u=b.dataset.cp,p=$('#np_'+u).value;if(!validPw(p))return toast('Password minimal 6 karakter');
+    const a=g(u);a.salt=newSalt();a.h=await hashPw(p,a.salt);a.def=false;delete a.reset;ok('Password '+u+' diganti')});
+  document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{if(b.dataset.c){ACC=ACC.filter(a=>a.u!==b.dataset.dl);ok('Akun dihapus')}else{b.dataset.c=1;b.textContent='Yakin hapus?'}});
+  $('#aadd').onclick=async()=>{const u=$('#au').value.trim().toLowerCase(),p=$('#ap').value;
+    if(!/^[a-z0-9_.]{3,20}$/.test(u))return toast('Username tidak valid');if(!validPw(p))return toast('Password minimal 6 karakter');if(ACC.some(a=>a.u===u))return toast('Username sudah dipakai');
+    ACC.push(await mk(u,p,$('#ar').value,'approved',$('#an').value.trim()));ok('Akun ditambahkan')};
+}
+
+/* ---------- Ekspor ---------- */
+async function dl(filename,data){
+  try{const d=await claude.use('downloads');if(!d)return toast('Unduhan tidak tersedia di tampilan ini');await d.save({filename,data});toast('Berkas siap: '+filename)}
+  catch(e){if(e&&e.code==='declined')return;toast('Gagal menyimpan berkas')}
+}
+const OUT_W=1600,OUT_H=1334;
+async function exportR(r,fmt){
+  if(!r)return;
+  if(typeof html2canvas==='undefined'||(fmt==='pdf'&&!(window.jspdf&&window.jspdf.jsPDF)))return toast('Pustaka ekspor belum termuat. Muat ulang halaman lalu coba lagi.');
+  toast('Menyiapkan '+fmt.toUpperCase()+'…');
+  const st=$('#stage');st.innerHTML=sheetHTML(r);const el=st.firstElementChild;
+  try{
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    // jika lembar lebih pendek dari 1334 px, baris kosong dilebarkan agar tinggi pas seperti format Excel
+    const H0=el.offsetHeight,fills=el.querySelectorAll('tr.fill td');
+    if(H0<OUT_H&&fills.length){const add=(OUT_H-H0)/(fills.length/11);fills.forEach(td=>td.style.height=(18.5+add)+'px')}
+    const W=el.offsetWidth,H=el.offsetHeight;
+    const scale=Math.max(1.5,Math.min(3,Math.sqrt(14e6/(W*H))));
+    const cv=await html2canvas(el,{scale,backgroundColor:'#ffffff',useCORS:true,logging:false,width:W,height:H,windowWidth:W,scrollX:0,scrollY:0,onclone:d=>{const g=d.getElementById('stage');if(g)g.style.opacity='1'}});
+    const base=`laporan-siap-guna_${r.tanggal}_${String(r.waktu).replace(':','')}_${OUT_W}x${OUT_H}`;
+    if(fmt==='pdf'){
+      const land=cv.width>=cv.height,pdf=new window.jspdf.jsPDF({unit:'mm',format:'a3',orientation:land?'landscape':'portrait'}),pw=land?420:297,ph=land?297:420,m=8;
+      let w=pw-2*m,h=w*cv.height/cv.width;if(h>ph-2*m){h=ph-2*m;w=h*cv.width/cv.height}
+      pdf.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',(pw-w)/2,m,w,h);
+      return await dl(base.slice(0,-(`_${OUT_W}x${OUT_H}`.length))+'.pdf',pdf.output('blob'));
+    }
+    // gambar akhir tepat 1600 x 1334 px (diperkecil halus dari render beresolusi tinggi)
+    const out=document.createElement('canvas');out.width=OUT_W;out.height=OUT_H;
+    const x=out.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,OUT_W,OUT_H);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    const k=Math.min(OUT_W/cv.width,OUT_H/cv.height),w=Math.round(cv.width*k),h=Math.round(cv.height*k);
+    x.drawImage(cv,Math.round((OUT_W-w)/2),0,w,h);
+    const blob=await new Promise(res=>out.toBlob(res,fmt==='png'?'image/png':'image/jpeg',0.95));
+    if(!blob)throw new Error('toBlob');
+    await dl(base+(fmt==='png'?'.png':'.jpg'),blob);
+  }catch(e){console.error(e);toast('Ekspor gagal. Coba lagi.')}finally{st.innerHTML=''}
+}
+
+initAuth();
+</script>
+</body>
+</html>

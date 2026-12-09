@@ -1,0 +1,6 @@
+{
+  "name": "FleetReady Ops - Laporan Kendaraan Siap Guna Operasional",
+  "description": "Aplikasi manajemen armada dan laporan harian kendaraan siap guna operasional dengan sinkronisasi real-time, impor Excel & AI OCR, ekspor JPG HD/PDF, dan cetak otomatis.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

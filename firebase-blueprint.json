@@ -1,0 +1,319 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user account with role, approval status, profile photo, and optional app password hash.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "qc", "viewer"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "deleted"]
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 150000
+        },
+        "passwordHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "passwordSalt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "username", "nama", "role", "status", "createdAt", "updatedAt"]
+    },
+    "UserInvite": {
+      "title": "UserInvite",
+      "description": "Pre-approved user invite created by Admin, keyed by sanitized email.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "username": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "nama": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "qc", "viewer"]
+        },
+        "passwordHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "passwordSalt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "username", "nama", "role", "createdBy", "createdAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Master vehicle database record.",
+      "type": "object",
+      "properties": {
+        "plat": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "jenis": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "lokasi": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["plat", "jenis", "lokasi", "createdBy", "updatedAt"]
+    },
+    "DailyReport": {
+      "title": "DailyReport",
+      "description": "Daily operational readiness report containing BJU/GS counts and list of stop operational units.",
+      "type": "object",
+      "properties": {
+        "tanggal": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "waktu": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "lokasi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "shift": {
+          "type": "string",
+          "enum": ["Pagi", "Siang", "Malam"]
+        },
+        "bju": {
+          "type": "integer"
+        },
+        "gs": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of stop operational units (max 200 items per report)."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdByName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["tanggal", "waktu", "lokasi", "shift", "bju", "gs", "items", "createdBy", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "LoginLog": {
+      "title": "LoginLog",
+      "description": "Audit log of user login locations and devices visible to admins.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "nama": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "ip": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "device": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "nama", "role", "location", "device", "createdAt"]
+    },
+    "AppSettings": {
+      "title": "AppSettings",
+      "description": "Global branding and appearance settings managed by Admin.",
+      "type": "object",
+      "properties": {
+        "appName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 150000
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["blue", "indigo", "emerald", "slate"]
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["appName", "subtitle", "themeMode", "accentColor", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "User accounts, roles, approval status, profile photos, and app passwords."
+    },
+    "/invites/{inviteId}": {
+      "schema": {
+        "$ref": "#/entities/UserInvite"
+      },
+      "description": "Admin-created pre-approved user invites keyed by email hash/key."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": {
+        "$ref": "#/entities/Vehicle"
+      },
+      "description": "Master vehicle fleet database."
+    },
+    "/reports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/DailyReport"
+      },
+      "description": "Daily vehicle readiness & stop operational reports synced across devices."
+    },
+    "/loginLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/LoginLog"
+      },
+      "description": "Login location and device logs for Admin auditing."
+    },
+    "/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/AppSettings"
+      },
+      "description": "Website branding, logo, and theme settings."
+    }
+  }
+}

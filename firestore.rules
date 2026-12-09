@@ -1,0 +1,290 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Startup connection validation document
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // Primitive Helpers
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 200 && id.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function userExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function userData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn() && ('email' in request.auth.token) && request.auth.token.email.lower() == 'rizkymuhammadchand@gmail.com';
+    }
+
+    function isApprovedUser() {
+      return isAdmin() || (isSignedIn() && userExists(request.auth.uid) && userData(request.auth.uid).status == 'approved');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (userExists(request.auth.uid) && userData(request.auth.uid).status == 'approved' && userData(request.auth.uid).role == 'admin') ||
+        (isBootstrapAdmin() && (!userExists(request.auth.uid) || userData(request.auth.uid).status != 'deleted'))
+      );
+    }
+
+    function isAdminOrQc() {
+      return isAdmin() || (isApprovedUser() && userData(request.auth.uid).role == 'qc');
+    }
+
+    // =========================================================================
+    // Validation Blueprints
+    // =========================================================================
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'username', 'nama', 'role', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'username', 'nama', 'role', 'status', 'photoUrl', 'passwordHash', 'passwordSalt', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 60
+        && data.nama is string && data.nama.size() >= 1 && data.nama.size() <= 100
+        && data.role in ['admin', 'qc', 'viewer']
+        && data.status in ['pending', 'approved', 'rejected', 'deleted']
+        && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 150000))
+        && (!('passwordHash' in data) || (data.passwordHash is string && data.passwordHash.size() <= 128))
+        && (!('passwordSalt' in data) || (data.passwordSalt is string && data.passwordSalt.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasAll(['email', 'username', 'nama', 'role', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'username', 'nama', 'role', 'passwordHash', 'passwordSalt', 'createdBy', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 60
+        && data.nama is string && data.nama.size() >= 1 && data.nama.size() <= 100
+        && data.role in ['admin', 'qc', 'viewer']
+        && (!('passwordHash' in data) || (data.passwordHash is string && data.passwordHash.size() <= 128))
+        && (!('passwordSalt' in data) || (data.passwordSalt is string && data.passwordSalt.size() <= 64))
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVehicle(data) {
+      return data.keys().hasAll(['plat', 'jenis', 'lokasi', 'createdBy', 'updatedAt'])
+        && data.keys().hasOnly(['plat', 'jenis', 'lokasi', 'createdBy', 'updatedAt'])
+        && data.plat is string && data.plat.size() >= 2 && data.plat.size() <= 24
+        && data.jenis is string && data.jenis.size() <= 80
+        && data.lokasi is string && data.lokasi.size() <= 80
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['tanggal', 'waktu', 'lokasi', 'shift', 'bju', 'gs', 'items', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['tanggal', 'waktu', 'lokasi', 'shift', 'bju', 'gs', 'items', 'createdBy', 'createdByName', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.tanggal is string && data.tanggal.size() == 10 && data.tanggal.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.waktu is string && data.waktu.size() == 5
+        && data.lokasi is string && data.lokasi.size() >= 1 && data.lokasi.size() <= 100
+        && data.shift in ['Pagi', 'Siang', 'Malam']
+        && data.bju is int && data.bju >= 0 && data.bju <= 100000
+        && data.gs is int && data.gs >= 0 && data.gs <= 100000
+        && data.items is list && data.items.size() <= 200
+        && (data.items.size() == 0 || (data.items[0] is map && data.items[0].plat is string && data.items[0].plat.size() <= 24))
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && (!('createdByName' in data) || (data.createdByName is string && data.createdByName.size() <= 100))
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLoginLog(data) {
+      return data.keys().hasAll(['uid', 'email', 'nama', 'role', 'location', 'device', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'nama', 'role', 'location', 'latitude', 'longitude', 'ip', 'device', 'createdAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.nama is string && data.nama.size() <= 100
+        && data.role is string && data.role.size() <= 20
+        && data.location is string && data.location.size() <= 200
+        && (!('latitude' in data) || data.latitude == null || data.latitude is number)
+        && (!('longitude' in data) || data.longitude == null || data.longitude is number)
+        && (!('ip' in data) || (data.ip is string && data.ip.size() <= 64))
+        && data.device is string && data.device.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['appName', 'subtitle', 'themeMode', 'accentColor', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['appName', 'subtitle', 'logoUrl', 'themeMode', 'accentColor', 'updatedBy', 'updatedAt'])
+        && data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 100
+        && data.subtitle is string && data.subtitle.size() <= 150
+        && (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 150000))
+        && data.themeMode in ['light', 'dark']
+        && data.accentColor in ['blue', 'indigo', 'emerald', 'slate']
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+
+    // Users collection (PII isolated: get only owner or admin; list only admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(userId) && isSignedIn() && isValidUser(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            userId == request.auth.uid
+            && incoming().email.lower() == request.auth.token.email.lower()
+            && (
+              (isBootstrapAdmin() && incoming().role == 'admin' && incoming().status == 'approved') ||
+              (
+                exists(/databases/$(database)/documents/invites/$(request.auth.token.email.lower()))
+                && incoming().role == get(/databases/$(database)/documents/invites/$(request.auth.token.email.lower())).data.role
+                && incoming().status == 'approved'
+              ) ||
+              (incoming().role == 'viewer' && incoming().status == 'pending')
+            )
+          )
+        );
+
+      allow update: if isValidId(userId) && isSignedIn() && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(userId)
+            && existing().status == 'approved'
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['nama', 'username', 'photoUrl', 'passwordHash', 'passwordSalt', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Pre-approved invites created by Admin
+    match /invites/{inviteId} {
+      allow get: if isValidEmailId(inviteId) && (isAdmin() || (isSignedIn() && request.auth.token.email.lower() == inviteId));
+      allow list: if isAdmin();
+      allow create: if isValidEmailId(inviteId) && isAdmin() && isValidInvite(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidEmailId(inviteId) && isAdmin() && isValidInvite(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() || (isValidEmailId(inviteId) && isSignedIn() && request.auth.token.email.lower() == inviteId);
+    }
+
+    // Master vehicle database
+    match /vehicles/{vehicleId} {
+      allow get: if isValidId(vehicleId) && isApprovedUser();
+      allow list: if isApprovedUser();
+
+      allow create: if isValidId(vehicleId) && isAdminOrQc() && isValidVehicle(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(vehicleId) && isAdminOrQc() && isValidVehicle(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['plat', 'jenis', 'lokasi', 'updatedAt']);
+
+      allow delete: if isAdmin();
+    }
+
+    // Daily operational reports
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && isApprovedUser();
+      allow list: if isApprovedUser();
+
+      allow create: if isValidId(reportId) && isAdminOrQc() && isValidReport(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(reportId) && isAdminOrQc() && isValidReport(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['tanggal', 'waktu', 'lokasi', 'shift', 'bju', 'gs', 'items', 'updatedBy', 'updatedAt'])
+        );
+
+      allow delete: if isAdminOrQc();
+    }
+
+    // Login location audit logs (Admin only read/delete)
+    match /loginLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(logId) && isSignedIn() && isValidLoginLog(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Global appearance & branding settings
+    match /settings/{settingId} {
+      allow get: if settingId == 'appearance';
+      allow list: if false;
+
+      allow create: if settingId == 'appearance' && isAdmin() && isValidSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if settingId == 'appearance' && isAdmin() && isValidSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['appName', 'subtitle', 'logoUrl', 'themeMode', 'accentColor', 'updatedBy', 'updatedAt']);
+
+      allow delete: if settingId == 'appearance' && isAdmin();
+    }
+  }
+}

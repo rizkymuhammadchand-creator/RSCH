@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+    --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Report sheet crisp fixed rendering */
+.report-sheet {
+  background: #ffffff;
+  color: #0f172a;
+  width: 1600px;
+  max-width: none;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.25;
+}
+
+.report-sheet table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.report-sheet th,
+.report-sheet td {
+  border: 1px solid #1e293b;
+  color: #0f172a;
+  padding: 5px 7px;
+  text-align: center;
+  vertical-align: middle;
+  word-break: break-word;
+  font-size: 11px;
+  background: #ffffff;
+}
+
+.report-sheet th {
+  font-weight: 700;
+  background: #f8fafc;
+}
+
+.report-sheet td.text-left-cell {
+  text-align: left;
+}
+
+/* Print optimization: A4 Landscape, hide navigation & interactive controls */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-container {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .print-card {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .print-sheet-wrapper {
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  .report-sheet {
+    width: 100% !important;
+    font-size: 9px !important;
+  }
+
+  .report-sheet th,
+  .report-sheet td {
+    font-size: 8.5px !important;
+    padding: 3px 4px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
